@@ -1,19 +1,35 @@
-# KIDA
+# Knowledge-Integrated Document Assistant (KIDA)
 
-## About
-KIDA (Knowledge-Integrated Document Assistant) is an intelligent document processing prototype that pairs uploaded files with internal and external ground truth. It automates file-based workflows by offering both dynamic, single-click task execution and interactive, document-grounded Q&A.
+*Intelligent document processing prototype that pairs uploaded files with internal and external ground truth.*
+
+## UI Preview (Early Prototype)
+![KIDA UI v1](./kida-ui/public/kida-ui.png)
+*Early UI layout prototype*
+
+## Overview
+
+The idea is to extract key details from files (such as IDs, personal info, or codes like license plates) and automatically pull matching records from internal and external sources.
+
+Authorized users can then directly apply this information to process documents faster and without errors:
+- **Validate:** Check if the document details match the internal database.
+
+- **Enrich:** Automatically fetch and fill in missing information from internal and external sources.
+
+- **Compare:** Spot differences or similarities against existing company records.
+
+In short, KIDA automatically brings the right company knowledge to the user, based solely on the document in front of them.
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    UI["Split-View UI<br/><i>(Angular)</i>"]
-    API["Orchestrator<br/><i>(Spring Boot)</i>"]
+    UI["UI<br/><i>(Angular)</i>"]
+    API["Orchestrator<br/><i>(Java, Spring Boot)</i>"]
     DB[("Internal knowledge<br/><i>(PostgreSQL)</i>")]
-    AI["AI Service<br/><i>(Stateless LLM Logic)</i>"]
-    UI -.->|"HTTP / WebSocket<br/>(streaming tokens)"| AI
+    AI["AI Service<br/><i>(Python, Hugging Face LLMs)</i>"]
+    UI -.->|"HTTP / WebSocket<br/>"| AI
 
     UI <-->|"HTTP / Multipart Upload"| API
-    API <-->|"SQL (JPA)"| DB
+    API <-->|"SQL"| DB
     API <-->|"REST (HTTP / gRPC)"| AI
 ```

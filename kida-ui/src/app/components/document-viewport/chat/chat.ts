@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, Signal } from '@angular/core';
+import { ChatMessage, ChatService } from '../../../services/chat-service';
+
 
 @Component({
   imports: [],
@@ -7,13 +9,18 @@ import { Component } from '@angular/core';
   templateUrl: './chat.html',
 })
 export class Chat {
-  private fileName: String = "Jaarverslag_2026_Definitief.pdf";
-  private fileStatus: String = "Geanalyseerd";
-  private classification: String = "Financieel rapport";
-  private docId: String = "#DOS-8942-X";
-  private docSize: String = "2.4 MB";
-  private status: String = "Gekoppeld"
+  private readonly chatService: ChatService = inject(ChatService);
 
-  private userMsg: String = "Hello.";
-  private aiMsg: String = "Hi, welcome to KIDA";
+  protected messages: Signal<ChatMessage[]> = this.chatService.messages;
+  
+
+  constructor() {}
+  
+  
+  protected fileName: String = "Jaarverslag_2026_Definitief.pdf";
+  protected fileStatus: String = "Geanalyseerd";
+  protected classification: String = "Financieel rapport";
+  protected docId: String = "#DOS-8942-X";
+  protected docSize: String = "2.4 MB";
+  protected status: String = "Gekoppeld"
 }
