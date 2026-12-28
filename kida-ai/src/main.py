@@ -20,7 +20,6 @@ class AiFileProcessDto(BaseModel):
     user_id: str | None = None
 
 
-
 # load model and tokenizer outside of the endpoint to avoid reloading on every request
 model_id = "Qwen/Qwen2.5-1.5B-Instruct"
 

@@ -4,9 +4,9 @@
 
 ## Demo (V0.1)
 
-Watch KIDA in action:
+Watch KIDA AI in action.
 
-[▶ Watch KIDA Demo](demo/kida-demo.mov)
+[▶ Watch the KIDA AI Demo on YouTube](https://youtu.be/9vrYhkFgQRE)
 
 ## Overview
 
