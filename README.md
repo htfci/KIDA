@@ -2,10 +2,11 @@
 
 *Intelligent document processing prototype that pairs uploaded files with internal and external ground truth.*
 
-## UI Preview (Early Prototype)
-<img src="./kida-ui/public/kida-ui.png" alt="KIDA UI v1" width="700">
+## Demo (V0.1)
 
-*Early UI layout prototype*
+Watch KIDA in action:
+
+[▶ Watch KIDA Demo](demo/kida-demo.mov)
 
 ## Overview
 

@@ -1,9 +1,8 @@
 from fastapi import FastAPI, Body, HTTPException, status
 from pydantic import BaseModel
 from enum import Enum
-# from src.schemas import AiFileProcessDto
-# from src.schemas import AiFileProcessTask
-from transformers import pipeline
+from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch
 
 
 app = FastAPI()
@@ -22,46 +21,73 @@ class AiFileProcessDto(BaseModel):
 
 
 
-class TaskResponse(BaseModel):
-    summary: str
+# load model and tokenizer outside of the endpoint to avoid reloading on every request
+model_id = "Qwen/Qwen2.5-1.5B-Instruct"
 
+model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    dtype="auto",
+    device_map="auto"
+)
 
-# @app.post(path="/summarize", response_model=Response, status_code=status.HTTP_200_OK)
-# async def summarize(text: str = Body(media_type="text/plain")) -> Response:
+tokenizer = AutoTokenizer.from_pretrained(model_id)
 
-#     if not text.strip():
-#         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Content is empty.")
+model.eval()
 
-#     # Hier geef je 'text' door aan je Transformers pipeline
-#     # Voorbeeld: summary_output = summarizer(text, max_length=130, min_length=30)
-#     generated_summary = f"Samenvatting van ({len(text)} tekens): {text[:100]}..."
+@app.post(path="/summarize", status_code=status.HTTP_200_OK,)
+def execute_task(dto: AiFileProcessDto = Body(...)) -> str:
 
-#     # 3. Retourneer het Pydantic model (DTO)
-#     return Response(summary=generated_summary)
-
-@app.post(path="/summarize", response_model=TaskResponse, status_code=status.HTTP_200_OK,)
-def execute_task(dto: AiFileProcessDto = Body(...)) -> TaskResponse:
     if not dto.content or not dto.content.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Content is empty.",)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Content is empty.",
+        )
 
     print(f"Content length: {len(dto.content)} tekens")
-
-    pipe = pipeline(task="text-generation", model="HuggingFaceTB/SmolLM2-135M-Instruct",)
 
     messages = [
         {
             "role": "system",
-            "content": "You are a helpful assistant that summarizes text concisely.",
+            "content": (
+                "You are a helpful AI assistant. "
+                "Summarize the provided text clearly and concisely. "
+                "Preserve the most important information. "
+                "Do not invent information. "
+                "Respond in the same language as the input text."
+            ),
         },
         {
             "role": "user",
-            "content": f"Summarize the following text:\n\n{dto.content}",
+            "content": dto.content,
         },
     ]
 
-    outputs = pipe(messages, max_new_tokens=100)
-    summary_text = outputs[0]["generated_text"][-1]["content"]
+    text = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+    )
 
-    return TaskResponse(summary=summary_text)
+    model_inputs = tokenizer(
+        [text],
+        return_tensors="pt",
+    ).to(model.device)
 
+    with torch.inference_mode():
+        generated_ids = model.generate(
+            **model_inputs,
+            max_new_tokens=512,
+            do_sample=False,
+            pad_token_id=tokenizer.eos_token_id,
+        )
+
+    input_length = model_inputs.input_ids.shape[1]
+    generated_ids = generated_ids[:, input_length:]
+
+    summary_text = tokenizer.batch_decode(
+        generated_ids,
+        skip_special_tokens=True,
+    )[0]
+
+    return summary_text
 
