@@ -6,7 +6,7 @@
 
 Watch KIDA AI in action.
 
-[![KIDA AI Demo](https://img.youtube.com/vi/9vrYhkFgQRE/hqdefault.jpg)](https://youtu.be/9vrYhkFgQRE)
+[![Watch KIDA AI Demo](https://img.youtube.com/vi/9vrYhkFgQRE/hqdefault.jpg)](https://youtu.be/9vrYhkFgQRE)
 
 ## Overview
 
