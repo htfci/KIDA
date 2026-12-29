@@ -23,6 +23,8 @@ In short, KIDA automatically brings the right company knowledge to the user, bas
 
 ## System Architecture
 
+**Note:** This diagram represents the target architecture. Some components are not yet implemented.
+
 ```mermaid
 flowchart TD
     UI["UI<br/><i>(Angular)</i>"]
