@@ -2,9 +2,9 @@
 
 *Intelligent document processing prototype that pairs uploaded files with internal and external ground truth.*
 
-## Demo (V0.1)
+## Demo (Work in Progress)
 
-Watch KIDA AI in action.
+Early proof-of-concept demo of KIDA AI. This is just a basic initial version. Actual features are currently in development.
 
 [![Watch KIDA AI Demo](https://img.youtube.com/vi/9vrYhkFgQRE/hqdefault.jpg)](https://youtu.be/9vrYhkFgQRE)
 
